@@ -4,6 +4,7 @@ class Book {
   String isbn;
   String category;
   String status;
+  String? imageUrl; // optional cover image URL
 
   Book({
     required this.title,
@@ -11,5 +12,6 @@ class Book {
     required this.isbn,
     required this.category,
     required this.status,
+    this.imageUrl,
   });
 }
