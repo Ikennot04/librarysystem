@@ -145,109 +145,102 @@ class _BooksPageState extends State<BooksPage> {
 
   // ---------- ADD BOOK FORM ----------
   void _showAddBookDialog() {
-  final titleCtl = TextEditingController();
-  final authorCtl = TextEditingController();
-  final categoryCtl = TextEditingController();
-  final coverCtl = TextEditingController();
-  String status = 'available';
+    final titleCtl = TextEditingController();
+    final authorCtl = TextEditingController();
+    final isbnCtl = TextEditingController(); // optional
+    final categoryCtl = TextEditingController();
+    final coverCtl = TextEditingController(); // new: cover image url
+    String status = 'available';
 
-  showDialog(
-    context: context,
-    builder: (_) => AlertDialog(
-      title: const Text('Add New Book'),
-      content: SingleChildScrollView(
-        child: Column(
-          children: [
-            TextField(controller: titleCtl, decoration: const InputDecoration(labelText: 'Title')),
-            TextField(controller: authorCtl, decoration: const InputDecoration(labelText: 'Author')),
-            TextField(controller: categoryCtl, decoration: const InputDecoration(labelText: 'Category')),
-            TextField(controller: coverCtl, decoration: const InputDecoration(labelText: 'Cover image URL (optional)')),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              value: status,
-              decoration: const InputDecoration(labelText: 'Status'),
-              items: const [
-                DropdownMenuItem(value: 'available', child: Text('Available')),
-                DropdownMenuItem(value: 'borrowed', child: Text('Borrowed')),
-              ],
-              onChanged: (value) => status = value ?? 'available',
-            ),
-          ],
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Add New Book'),
+        content: SingleChildScrollView(
+          child: Column(
+            children: [
+              TextField(controller: titleCtl, decoration: const InputDecoration(labelText: 'Title')),
+              TextField(controller: authorCtl, decoration: const InputDecoration(labelText: 'Author')),
+              // ISBN optional: if left blank controller will generate one automatically
+              TextField(controller: isbnCtl, decoration: const InputDecoration(labelText: 'ISBN (optional)')),
+              TextField(controller: categoryCtl, decoration: const InputDecoration(labelText: 'Category')),
+              TextField(controller: coverCtl, decoration: const InputDecoration(labelText: 'Cover image URL (optional)')),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                value: status,
+                decoration: const InputDecoration(labelText: 'Status'),
+                items: const [
+                  DropdownMenuItem(value: 'available', child: Text('Available')),
+                  DropdownMenuItem(value: 'borrowed', child: Text('Borrowed')),
+                ],
+                onChanged: (value) => status = value ?? 'available',
+              ),
+            ],
+          ),
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () {
-            if (titleCtl.text.isEmpty || authorCtl.text.isEmpty) return;
+        actions: [
+          TextButton(
+            onPressed: () {
+              if (titleCtl.text.isEmpty || authorCtl.text.isEmpty) return;
 
-            setState(() {
-              controller.addBook(
-                titleCtl.text,
-                authorCtl.text,
-                null, 
-                categoryCtl.text,
-                status,
-                coverCtl.text.isNotEmpty ? coverCtl.text : null,
+              setState(() {
+                controller.addBook(
+                  titleCtl.text,
+                  authorCtl.text,
+                  isbnCtl.text.isNotEmpty ? isbnCtl.text : null,
+                  categoryCtl.text,
+                  status,
+                  coverCtl.text.isNotEmpty ? coverCtl.text : null,
+                );
+              });
+
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('New book added!')),
               );
-            });
-
-            Navigator.of(context).pop();
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('New book added!')),
-            );
-          },
-          child: const Text('Add'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-      ],
-    ),
-  );
-}
-
+            },
+            child: const Text('Add'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+  }
 
   // ---------- QR DIALOG ----------
   void _showQrDialog(Book book) {
-  // Auto-generate QR data (no input)
-  final qrData = '''
-Title: ${book.title}
-Author: ${book.author}
-ISBN: ${book.isbn}
-Category: ${book.category}
-Status: ${book.status}
-''';
-
-  showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(book.title),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 220,
-            height: 220,
-            child: Center(
-              child: QrImageView(
-                data: qrData,
-                size: 200.0,
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(book.title),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // fixed box prevents intrinsic layout issues in web
+            SizedBox(
+              width: 220,
+              height: 220,
+              child: Center(
+                child: QrImageView(
+                  data: book.isbn, // automatic QR content from the book's isbn
+                  size: 200.0,
+                ),
               ),
             ),
+            const SizedBox(height: 12),
+            Text('ISBN: ${book.isbn}', style: const TextStyle(color: Colors.grey)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
           ),
-          const SizedBox(height: 12),
-          Text('Auto-generated QR for this book', style: const TextStyle(color: Colors.grey)),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Close'),
-        ),
-      ],
-    ),
-  );
-}
-
+    );
+  }
 }
