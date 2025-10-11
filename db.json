@@ -1,0 +1,100 @@
+{
+  "admin": [
+    {
+      "id": 1,
+      "username": "admin",
+      "email": "admin@library.com",
+      "password": "admin123"
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "name": "John Doe",
+      "email": "johndoe@email.com",
+      "password": "password123"
+    },
+    {
+      "id": 2,
+      "name": "Jane Smith",
+      "email": "janesmith@email.com",
+      "password": "mypassword"
+    },
+    {
+      "id": 3,
+      "name": "Carlos Mendoza",
+      "email": "carlosm@email.com",
+      "password": "librarypass"
+    }
+  ],
+  "books": [
+    {
+      "id": 1,
+      "title": "To Kill a Mockingbird",
+      "author": "Harper Lee",
+      "isbn": "9780061120084",
+      "category": "Fiction",
+      "status": "available",
+      "imageUrl": "https://picsum.photos/seed/mockingbird/200/300",
+      "qrCodeUrl": "https://api.qrserver.com/v1/create-qr-code/?data=9780061120084&size=150x150"
+    },
+    {
+      "id": 2,
+      "title": "1984",
+      "author": "George Orwell",
+      "isbn": "9780451524935",
+      "category": "Dystopian",
+      "status": "borrowed",
+      "imageUrl": "https://picsum.photos/seed/1984/200/300",
+      "qrCodeUrl": "https://api.qrserver.com/v1/create-qr-code/?data=9780451524935&size=150x150"
+    },
+    {
+      "id": 3,
+      "title": "The Great Gatsby",
+      "author": "F. Scott Fitzgerald",
+      "isbn": "9780743273565",
+      "category": "Classic",
+      "status": "available",
+      "imageUrl": "https://picsum.photos/seed/gatsby/200/300",
+      "qrCodeUrl": "https://api.qrserver.com/v1/create-qr-code/?data=9780743273565&size=150x150"
+    },
+    {
+      "id": 4,
+      "title": "Pride and Prejudice",
+      "author": "Jane Austen",
+      "isbn": "9780141439518",
+      "category": "Romance",
+      "status": "available",
+      "imageUrl": "https://picsum.photos/seed/pride/200/300",
+      "qrCodeUrl": "https://api.qrserver.com/v1/create-qr-code/?data=9780141439518&size=150x150"
+    },
+    {
+      "id": 5,
+      "title": "The Hobbit",
+      "author": "J.R.R. Tolkien",
+      "isbn": "9780547928227",
+      "category": "Fantasy",
+      "status": "borrowed",
+      "imageUrl": "https://picsum.photos/seed/hobbit/200/300",
+      "qrCodeUrl": "https://api.qrserver.com/v1/create-qr-code/?data=9780547928227&size=150x150"
+    }
+  ],
+  "borrowedBooks": [
+    {
+      "id": 1,
+      "userId": 2,
+      "bookId": 2,
+      "borrowDate": "2025-10-01",
+      "returnDate": "2025-10-15",
+      "status": "borrowed"
+    },
+    {
+      "id": 2,
+      "userId": 3,
+      "bookId": 5,
+      "borrowDate": "2025-09-20",
+      "returnDate": "2025-10-05",
+      "status": "overdue"
+    }
+  ]
+}
