@@ -1,24 +1,39 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'usermodel.dart';
 
 class UserController {
-  final List<UserModel> _users = [
-    UserModel(
-      id: '1',
-      name: 'Alice Johnson',
-      email: 'alice@example.com',
-      memberSince: '2025-01-15',
-      qrData: 'alice@example.com_1',
-    ),
-    UserModel(
-      id: '2',
-      name: 'Bob Smith',
-      email: 'bob@example.com',
-      memberSince: '2025-03-20',
-      qrData: 'bob@example.com_2',
-    ),
-  ];
+  final List<UserModel> _users = [];
+
+  // remote endpoint (read-only fake REST)
+  final String endpoint =
+      'https://my-json-server.typicode.com/Ikennot04/librarysystem/users';
 
   List<UserModel> get users => _users;
+
+  /// Fetch users from remote JSON server and populate `_users`.
+  Future<List<UserModel>> fetchUsers() async {
+    final res = await http.get(Uri.parse(endpoint));
+    if (res.statusCode == 200) {
+      final decoded = json.decode(res.body);
+      List<UserModel> fetched = [];
+      if (decoded is List) {
+        fetched = decoded
+            .map((e) => UserModel.fromJson(e as Map<String, dynamic>))
+            .toList();
+      } else if (decoded is Map && decoded['data'] is List) {
+        fetched = (decoded['data'] as List)
+            .map((e) => UserModel.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+      _users
+        ..clear()
+        ..addAll(fetched);
+      return _users;
+    } else {
+      throw Exception('Failed to load users (${res.statusCode})');
+    }
+  }
 
   void addUser(String name, String email) {
     final newUser = UserModel(

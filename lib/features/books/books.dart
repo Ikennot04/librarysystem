@@ -12,24 +12,63 @@ class BooksPage extends StatefulWidget {
 
 class _BooksPageState extends State<BooksPage> {
   final controller = BookController();
+  List<Book> books = [];
+  bool isLoading = true;
+  String? errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBooks();
+  }
+
+  Future<void> _loadBooks() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+    try {
+      final result = await controller.fetchBooks();
+      setState(() {
+        books = result;
+      });
+    } catch (e) {
+      setState(() {
+        errorMessage = e.toString();
+      });
+    } finally {
+      setState(() => isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final books = controller.books;
-
     return Scaffold(
       backgroundColor: const Color(0xFFF8F8F8),
       appBar: AppBar(
         title: const Text('Books Inventory'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _loadBooks,
+            tooltip: 'Refresh from server',
+          )
+        ],
       ),
-      body: ListView.builder(
+      body: Padding(
         padding: const EdgeInsets.all(16),
-        itemCount: books.length,
-        itemBuilder: (context, index) {
-          final book = books[index];
-          return _buildBookCard(book);
-        },
+        child: isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : errorMessage != null
+                ? Center(child: Text(errorMessage!))
+                : ListView.builder(
+                    itemCount: books.length,
+                    itemBuilder: (context, index) {
+                      final book = books[index];
+                      return _buildBookCard(book);
+                    },
+                  ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddBookDialog,
@@ -39,109 +78,110 @@ class _BooksPageState extends State<BooksPage> {
   }
 
   // ---------- Book Card UI ----------
- Widget _buildBookCard(Book book) {
-  final isAvailable = book.status == 'available';
-  return Card(
-    margin: const EdgeInsets.only(bottom: 12),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    elevation: 1,
-    child: Padding(
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Cover image
-          Container(
-            width: 84,
-            height: 110,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: Colors.grey.shade200,
-              image: book.imageUrl != null
-                  ? DecorationImage(
-                      image: NetworkImage(book.imageUrl!),
-                      fit: BoxFit.cover,
-                    )
+  Widget _buildBookCard(Book book) {
+    final isAvailable = book.status == 'available';
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      elevation: 1,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Cover image
+            Container(
+              width: 84,
+              height: 110,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                color: Colors.grey.shade200,
+                image: book.imageUrl != null
+                    ? DecorationImage(
+                        image: NetworkImage(book.imageUrl!),
+                        fit: BoxFit.cover,
+                      )
+                    : null,
+              ),
+              child: book.imageUrl == null
+                  ? const Center(
+                      child: Icon(Icons.book, size: 36, color: Colors.grey))
                   : null,
             ),
-            child: book.imageUrl == null
-                ? const Center(child: Icon(Icons.book, size: 36, color: Colors.grey))
-                : null,
-          ),
-          const SizedBox(width: 12),
-          // Info column
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(book.title,
-                          style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold)),
-                    ),
-                    Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: isAvailable
-                            ? Colors.green.shade100
-                            : Colors.red.shade100,
-                        borderRadius: BorderRadius.circular(6),
+            const SizedBox(width: 12),
+            // Info column
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(book.title,
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold)),
                       ),
-                      child: Text(
-                        book.status,
-                        style: TextStyle(
-                          color: isAvailable ? Colors.green : Colors.red,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: isAvailable
+                              ? Colors.green.shade100
+                              : Colors.red.shade100,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          book.status,
+                          style: TextStyle(
+                            color: isAvailable ? Colors.green : Colors.red,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(book.author, style: const TextStyle(color: Colors.grey)),
-                const SizedBox(height: 8),
-                Text('ISBN: ${book.isbn}', style: const TextStyle(color: Colors.grey)),
-                Text('Category: ${book.category}',
-                    style: const TextStyle(color: Colors.grey)),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _showQrDialog(book),
-                        icon: const Icon(Icons.qr_code_2, size: 18),
-                        label: const Text("QR Code"),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(book.author, style: const TextStyle(color: Colors.grey)),
+                  const SizedBox(height: 8),
+                  Text('ISBN: ${book.isbn}', style: const TextStyle(color: Colors.grey)),
+                  Text('Category: ${book.category}',
+                      style: const TextStyle(color: Colors.grey)),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => _showQrDialog(book),
+                          icon: const Icon(Icons.qr_code_2, size: 18),
+                          label: const Text("QR Code"),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      icon: const Icon(Icons.edit, color: Colors.black87),
-                      onPressed: () {},
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete, color: Colors.red),
-                      onPressed: () {
-                        setState(() {
-                          controller.deleteBook(book);
-                        });
-                      },
-                    ),
-                  ],
-                ),
-              ],
+                      const SizedBox(width: 8),
+                      IconButton(
+                        icon: const Icon(Icons.edit, color: Colors.black87),
+                        onPressed: () {},
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        onPressed: () {
+                          setState(() {
+                            controller.deleteBook(book);
+                            books = controller.books;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
-}
-
+    );
+  }
 
   // ---------- ADD BOOK FORM ----------
   void _showAddBookDialog() {
@@ -159,12 +199,24 @@ class _BooksPageState extends State<BooksPage> {
         content: SingleChildScrollView(
           child: Column(
             children: [
-              TextField(controller: titleCtl, decoration: const InputDecoration(labelText: 'Title')),
-              TextField(controller: authorCtl, decoration: const InputDecoration(labelText: 'Author')),
+              TextField(
+                  controller: titleCtl,
+                  decoration: const InputDecoration(labelText: 'Title')),
+              TextField(
+                  controller: authorCtl,
+                  decoration: const InputDecoration(labelText: 'Author')),
               // ISBN optional: if left blank controller will generate one automatically
-              TextField(controller: isbnCtl, decoration: const InputDecoration(labelText: 'ISBN (optional)')),
-              TextField(controller: categoryCtl, decoration: const InputDecoration(labelText: 'Category')),
-              TextField(controller: coverCtl, decoration: const InputDecoration(labelText: 'Cover image URL (optional)')),
+              TextField(
+                  controller: isbnCtl,
+                  decoration:
+                      const InputDecoration(labelText: 'ISBN (optional)')),
+              TextField(
+                  controller: categoryCtl,
+                  decoration: const InputDecoration(labelText: 'Category')),
+              TextField(
+                  controller: coverCtl,
+                  decoration: const InputDecoration(
+                      labelText: 'Cover image URL (optional)')),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 value: status,
@@ -192,6 +244,7 @@ class _BooksPageState extends State<BooksPage> {
                   status,
                   coverCtl.text.isNotEmpty ? coverCtl.text : null,
                 );
+                books = controller.books;
               });
 
               Navigator.of(context).pop();
