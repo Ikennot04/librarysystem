@@ -47,22 +47,22 @@ class BookController {
 
   /// Add a book locally. If isbn is null/empty generate one using timestamp.
   void addBook(String title, String author, String? isbn, String category,
-      String status, String? imageUrl) {
-    final generatedIsbn = (isbn != null && isbn.isNotEmpty)
-        ? isbn
-        : 'QR-${DateTime.now().millisecondsSinceEpoch}';
+    String status, String? imageUrl) {
+  // Ensure ISBN is auto-generated if null or empty
+  final generatedIsbn = isbn ?? 'QR-${DateTime.now().millisecondsSinceEpoch}';
 
-    final book = Book(
-      title: title,
-      author: author,
-      isbn: generatedIsbn,
-      category: category,
-      status: status,
-      imageUrl: imageUrl,
-    );
+  final book = Book(
+    title: title,
+    author: author,
+    isbn: generatedIsbn,
+    category: category,
+    status: status,
+    imageUrl: imageUrl,
+  );
 
-    books.add(book);
-  }
+  books.add(book);
+}
+
 
   void deleteBook(Book book) {
     books.remove(book);

@@ -185,83 +185,86 @@ class _BooksPageState extends State<BooksPage> {
 
   // ---------- ADD BOOK FORM ----------
   void _showAddBookDialog() {
-    final titleCtl = TextEditingController();
-    final authorCtl = TextEditingController();
-    final isbnCtl = TextEditingController(); // optional
-    final categoryCtl = TextEditingController();
-    final coverCtl = TextEditingController(); // new: cover image url
-    String status = 'available';
+  final titleCtl = TextEditingController();
+  final authorCtl = TextEditingController();
+  final categoryCtl = TextEditingController();
+  final coverCtl = TextEditingController(); // optional image
+  String status = 'available';
 
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Add New Book'),
-        content: SingleChildScrollView(
-          child: Column(
-            children: [
-              TextField(
-                  controller: titleCtl,
-                  decoration: const InputDecoration(labelText: 'Title')),
-              TextField(
-                  controller: authorCtl,
-                  decoration: const InputDecoration(labelText: 'Author')),
-              // ISBN optional: if left blank controller will generate one automatically
-              TextField(
-                  controller: isbnCtl,
-                  decoration:
-                      const InputDecoration(labelText: 'ISBN (optional)')),
-              TextField(
-                  controller: categoryCtl,
-                  decoration: const InputDecoration(labelText: 'Category')),
-              TextField(
-                  controller: coverCtl,
-                  decoration: const InputDecoration(
-                      labelText: 'Cover image URL (optional)')),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                value: status,
-                decoration: const InputDecoration(labelText: 'Status'),
-                items: const [
-                  DropdownMenuItem(value: 'available', child: Text('Available')),
-                  DropdownMenuItem(value: 'borrowed', child: Text('Borrowed')),
-                ],
-                onChanged: (value) => status = value ?? 'available',
+  showDialog(
+    context: context,
+    builder: (_) => AlertDialog(
+      title: const Text('Add New Book'),
+      content: SingleChildScrollView(
+        child: Column(
+          children: [
+            TextField(
+              controller: titleCtl,
+              decoration: const InputDecoration(labelText: 'Title'),
+            ),
+            TextField(
+              controller: authorCtl,
+              decoration: const InputDecoration(labelText: 'Author'),
+            ),
+            TextField(
+              controller: categoryCtl,
+              decoration: const InputDecoration(labelText: 'Category'),
+            ),
+            TextField(
+              controller: coverCtl,
+              decoration: const InputDecoration(
+                labelText: 'Cover image URL (optional)',
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              value: status,
+              decoration: const InputDecoration(labelText: 'Status'),
+              items: const [
+                DropdownMenuItem(value: 'available', child: Text('Available')),
+                DropdownMenuItem(value: 'borrowed', child: Text('Borrowed')),
+              ],
+              onChanged: (value) => status = value ?? 'available',
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              if (titleCtl.text.isEmpty || authorCtl.text.isEmpty) return;
-
-              setState(() {
-                controller.addBook(
-                  titleCtl.text,
-                  authorCtl.text,
-                  isbnCtl.text.isNotEmpty ? isbnCtl.text : null,
-                  categoryCtl.text,
-                  status,
-                  coverCtl.text.isNotEmpty ? coverCtl.text : null,
-                );
-                books = controller.books;
-              });
-
-              Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('New book added!')),
-              );
-            },
-            child: const Text('Add'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-        ],
       ),
-    );
-  }
+      actions: [
+        TextButton(
+          onPressed: () {
+            if (titleCtl.text.isEmpty || authorCtl.text.isEmpty) return;
+
+            // Automatically generate ISBN/QR
+            final autoIsbn = 'QR-${DateTime.now().millisecondsSinceEpoch}';
+
+            setState(() {
+              controller.addBook(
+                titleCtl.text,
+                authorCtl.text,
+                autoIsbn,
+                categoryCtl.text,
+                status,
+                coverCtl.text.isNotEmpty ? coverCtl.text : null,
+              );
+              books = controller.books;
+            });
+
+            Navigator.of(context).pop();
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('New book added!')),
+            );
+          },
+          child: const Text('Add'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+      ],
+    ),
+  );
+}
+
 
   // ---------- QR DIALOG ----------
   void _showQrDialog(Book book) {
